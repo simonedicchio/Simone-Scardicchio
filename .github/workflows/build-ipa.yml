@@ -1,0 +1,60 @@
+name: Build IPA non firmati
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installa XcodeGen
+        run: brew install xcodegen
+      - name: Compila TastieraBomber
+        working-directory: tastiera
+        run: |
+          set -o pipefail
+          xcodegen generate
+          xcodebuild -project TastieraBomber.xcodeproj -scheme TastieraBomber -configuration Release -sdk iphoneos -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee ../build-tastiera.log
+          APP=DerivedData/Build/Products/Release-iphoneos/TastieraBomber.app
+          test -d "$APP/PlugIns/TastieraBomberKeyboard.appex"
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qry ../TastieraBomber-non-firmato.ipa Payload
+      - name: Compila PulisciSpazioBomber
+        working-directory: pulisci
+        run: |
+          set -o pipefail
+          xcodegen generate
+          xcodebuild -project PulisciSpazioBomber.xcodeproj -scheme PulisciSpazioBomber -configuration Release -sdk iphoneos -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1 | tee ../build-pulisci.log
+          APP=DerivedData/Build/Products/Release-iphoneos/PulisciSpazioBomber.app
+          test -d "$APP"
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qry ../PulisciSpazioBomber-non-firmato.ipa Payload
+      - name: Verifica e pubblica su branch ipa-output
+        run: |
+          unzip -l TastieraBomber-non-firmato.ipa | grep -E 'PlugIns/TastieraBomberKeyboard.appex/'
+          mkdir -p /tmp/ipa-out
+          for f in TastieraBomber-non-firmato.ipa PulisciSpazioBomber-non-firmato.ipa; do
+            base64 -i "$f" | tr -d '\n' > "/tmp/ipa-out/$f.b64"
+            split -b 400000 "/tmp/ipa-out/$f.b64" "/tmp/ipa-out/$f.part-"
+            rm "/tmp/ipa-out/$f.b64"
+            shasum -a 256 "$f" >> /tmp/ipa-out/sha256.txt
+            unzip -l "$f" > "/tmp/ipa-out/$f.contenuto.txt"
+          done
+          cp build-tastiera.log build-pulisci.log /tmp/ipa-out/ || true
+          cd /tmp/ipa-out
+          git init -b ipa-output
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "IPA non firmati Tastiera + Pulisci Spazio"
+          git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ipa-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ipa-non-firmati
+          path: |
+            *.ipa
+            build-*.log
