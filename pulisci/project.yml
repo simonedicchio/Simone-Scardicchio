@@ -1,0 +1,25 @@
+name: PulisciSpazioBomber
+options:
+  bundleIdPrefix: com.simone
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  PulisciSpazioBomber:
+    type: application
+    platform: iOS
+    sources:
+      - path: PulisciSpazioBomber
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.simone.puliscispaziobomber
+        INFOPLIST_FILE: PulisciSpazioBomber/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        # DEVELOPMENT_TEAM: ABCDE12345

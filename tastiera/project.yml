@@ -1,0 +1,45 @@
+name: TastieraBomber
+options:
+  bundleIdPrefix: com.simone
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  TastieraBomber:
+    type: application
+    platform: iOS
+    sources:
+      - path: TastieraBomber
+    dependencies:
+      - target: TastieraBomberKeyboard
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.simone.tastierabomber
+        INFOPLIST_FILE: TastieraBomber/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        # Imposta il tuo Team in Xcode: Signing & Capabilities.
+        # DEVELOPMENT_TEAM: ABCDE12345
+  TastieraBomberKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: TastieraBomberKeyboard
+      - path: Fonts
+        excludes:
+          - "*.md"
+          - "*.txt"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.simone.tastierabomber.keyboard
+        INFOPLIST_FILE: TastieraBomberKeyboard/Info.plist
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: true
+        # DEVELOPMENT_TEAM: ABCDE12345
